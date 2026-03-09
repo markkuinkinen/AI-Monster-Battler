@@ -97,3 +97,6 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+/Assets/LLMUnity
+/Assets/StreamingAssets/LlamaLib-v2.0.4/android-arm64
+/Assets/StreamingAssets/LlamaLib-v2.0.4
