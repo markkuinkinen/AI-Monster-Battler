@@ -32,6 +32,9 @@ public class BattleUIManager : MonoBehaviour
     public TextMeshProUGUI battleLog;
     public TextMeshProUGUI moveDescriptionText;
 
+    public HealthBarController playerHealthBar;
+    public HealthBarController enemyHealthBar;
+
     private BattleManager battleManager;
     private MonsterGenerator.MonsterData currentPlayerMonster;
     private MonsterGenerator.MonsterData currentEnemyMonster;
@@ -204,6 +207,9 @@ public class BattleUIManager : MonoBehaviour
         if (playerHP != null)
             playerHP.text = $"HP: {monster.currentHp}/{monster.maxHp}";
 
+        if (playerHealthBar != null && monster.maxHp > 0)
+            playerHealthBar.fillAmount = (float)monster.currentHp / monster.maxHp;
+
         // Display attack and defense stats
         if (playerStats != null)
         {
@@ -265,6 +271,9 @@ public class BattleUIManager : MonoBehaviour
 
         if (EnemyHP != null)
             EnemyHP.text = $"HP: {monster.currentHp}/{monster.maxHp}";
+
+        if (enemyHealthBar != null && monster.maxHp > 0)
+            enemyHealthBar.fillAmount = (float)monster.currentHp / monster.maxHp;
 
         if (EnemyStatus != null)
         {
