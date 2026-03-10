@@ -17,7 +17,8 @@ public class BattleManager : MonoBehaviour
 
     public GameObject ChatPanel;
 
-    private bool generatingEnemy = false;
+    private bool playerReady = false;
+    private bool enemyReady = false;
     private bool isPlayerTurn = true;
     private bool isBattleActive = false;
 
@@ -39,26 +40,24 @@ public class BattleManager : MonoBehaviour
         }
     }
 
+    public void OnLLMReady()
+    {
+        GenerateRandomEnemyMonster();
+    }
+
     public void OnDescriptionEntered(string description)
     {
         Debug.Log($"User description: {description}");
+
+        if (playerImageGenerator != null)
+            playerImageGenerator.GenerateFromPrompt(description);
     }
 
     public void OnMonsterGenerated(string llmResponse)
     {
         MonsterGenerator.MonsterData monster = monsterGenerator.ParseMonsterFromJSON(llmResponse);
-
         if (monster != null)
-        {
-            if (generatingEnemy)
-            {
-                OnEnemyMonsterGenerated(monster);
-            }
-            else
-            {
-                OnPlayerMonsterGenerated(monster);
-            }
-        }
+            OnPlayerMonsterGenerated(monster);
     }
 
     private void OnPlayerMonsterGenerated(MonsterGenerator.MonsterData monster)
@@ -81,18 +80,9 @@ public class BattleManager : MonoBehaviour
             Debug.LogWarning("BattleUIManager reference is missing!");
         }
 
-        // Generate player monster image
-        if (playerImageGenerator != null)
-        {
-            playerImageGenerator.GenerateMonsterImage(playerMonster);
-        }
-        else
-        {
-            Debug.LogWarning("playerImageGenerator is not assigned in BattleManager!");
-        }
-
-        GenerateRandomEnemyMonster();
+        playerReady = true;
         ChatPanel.SetActive(false);
+        TryStartBattle();
     }
 
     private void OnEnemyMonsterGenerated(MonsterGenerator.MonsterData monster)
@@ -102,7 +92,6 @@ public class BattleManager : MonoBehaviour
         Debug.Log($"Image Prompt: {monster.imagePrompt}");
 
         enemyMonster = monster;
-        generatingEnemy = false;
 
         if (battleUIManager != null)
         {
@@ -128,7 +117,6 @@ public class BattleManager : MonoBehaviour
 
     private async void GenerateRandomEnemyMonster()
     {
-        generatingEnemy = true;
 
         string enemyPrompt = monsterGenerator.GenerateRandomEnemyPrompt();
         Debug.Log($"Generating enemy with prompt: {enemyPrompt}");
@@ -146,15 +134,26 @@ public class BattleManager : MonoBehaviour
 
                 if (!string.IsNullOrEmpty(response))
                 {
-                    OnMonsterGenerated(response);
+                    MonsterGenerator.MonsterData monster = monsterGenerator.ParseMonsterFromJSON(response);
+                    if (monster != null)
+                        OnEnemyMonsterGenerated(monster);
                 }
             }
             catch (System.Exception e)
             {
                 Debug.LogError($"Failed to generate enemy monster: {e.Message}");
-                generatingEnemy = false;
             }
         }
+    }
+
+    private void TryStartBattle()
+    {
+        if (!playerReady || !enemyReady) return;
+
+        isBattleActive = true;
+        isPlayerTurn = true;
+        battleUIManager?.EnableMoveButtons(true);
+        Debug.Log("Battle is ready to begin! Player's turn.");
     }
 
     public void ExecutePlayerMove(int moveIndex)

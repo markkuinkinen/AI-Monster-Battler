@@ -90,35 +90,35 @@ public class BattleUIManager : MonoBehaviour
         }
         // Initialize it with the correct index and manager reference
         hover.Initialize(moveIndex, this);
-        Debug.Log($"SetupHoverEvents: Initialized button with index {moveIndex}");
+        //Debug.Log($"SetupHoverEvents: Initialized button with index {moveIndex}");
     }
 
     public void OnMoveHoverEnter(int moveIndex)
     {
-        Debug.Log($"OnMoveHoverEnter called with moveIndex: {moveIndex}");
+        //Debug.Log($"OnMoveHoverEnter called with moveIndex: {moveIndex}");
         
         if (currentPlayerMonster == null)
         {
-            Debug.LogError("currentPlayerMonster is NULL!");
+            //Debug.LogError("currentPlayerMonster is NULL!");
             return;
         }
         
         if (currentPlayerMonster.moves == null)
         {
-            Debug.LogError("currentPlayerMonster.moves is NULL!");
+            //Debug.LogError("currentPlayerMonster.moves is NULL!");
             return;
         }
 
-        Debug.Log($"currentPlayerMonster has {currentPlayerMonster.moves.Length} moves");
+       // Debug.Log($"currentPlayerMonster has {currentPlayerMonster.moves.Length} moves");
 
         if (moveIndex < 0 || moveIndex >= currentPlayerMonster.moves.Length)
         {
-            Debug.LogError($"Invalid moveIndex: {moveIndex}, moves length: {currentPlayerMonster.moves.Length}");
+            //Debug.LogError($"Invalid moveIndex: {moveIndex}, moves length: {currentPlayerMonster.moves.Length}");
             return;
         }
 
         MonsterGenerator.MoveData move = currentPlayerMonster.moves[moveIndex];
-        Debug.Log($"Move data: {move.moveName}, Type: {move.moveType}, Power: {move.power}");
+        //Debug.Log($"Move data: {move.moveName}, Type: {move.moveType}, Power: {move.power}");
         ShowMoveDescription(move);
     }
 
@@ -149,7 +149,7 @@ public class BattleUIManager : MonoBehaviour
             description += $"\nEffect: {move.effect}";
         }
 
-        Debug.Log($"Setting description text to:\n{description}");
+        //Debug.Log($"Setting description text to:\n{description}");
         moveDescriptionText.text = description;
     }
 

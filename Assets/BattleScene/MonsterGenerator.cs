@@ -69,22 +69,25 @@ public class MonsterGenerator : MonoBehaviour
     
     // Varied prompt templates for more diversity
     private string[] promptTemplates = {
-        "Generate a completely random and unique battle monster. Be creative and unexpected.",
-        "Create a bizarre and original monster that combines unusual elements. Think outside the box.",
-        "Design a monster inspired by mythology, folklore, or urban legends. Make it distinctive.",
-        "Invent a monster based on natural phenomena, celestial objects, or abstract concepts.",
-        "Create a monster that blends multiple unexpected themes or aesthetics together.",
-        "Generate a monster with a unique gimmick or unusual characteristic that makes it memorable.",
-        "Design a monster inspired by an emotion, season, or time of day.",
-        "Create a monster that would fit in an extreme environment (deep ocean, volcano, arctic, space, etc).",
-        "Invent a monster with an unusual evolutionary trait or adaptation.",
-        "Generate a monster that represents a fusion of technology and nature."
+        "Generate a battle monster based on a real animal, but wildly exaggerated and ridiculous. The animal should be the clear inspiration but cranked up to an absurd degree.",
+        "Create a monster based on a common household pet or farm animal that has somehow gained enormous power and takes itself very seriously.",
+        "Design a monster that looks completely harmless or goofy at first glance but is secretly terrifying. Lean into the contrast.",
+        "Create a monster inspired by internet meme culture. It should feel like something that would go viral.",
+        "Generate a monster based on an animal famous for being lazy, derpy, or weird (e.g. a capybara, an axolotl, a manatee, a sloth) that somehow became a legendary creature.",
+        "Design a monster that is clearly overcompensating. It's small or unassuming but has the most dramatic moves and name imaginable.",
+        "Create a monster that is an ordinary animal having an existential crisis and channeling it into combat. Give it a theatrical, overdramatic personality.",
+        "Generate a monster based on a bird. Make it unhinged. Birds are unhinged.",
+        "Design a monster that is essentially just a very angry small animal that has refused to accept its place in the food chain.",
+        "Create a monster based on a deep-sea creature. Make it deeply unsettling but also a little funny-looking.",
+        "Generate a monster that is an apex predator but also clearly a bit of a goofball. It knows it's powerful and it's smug about it.",
+        "Design a monster inspired by an animal that should not be scary at all but somehow is (e.g. a goose, a swan, a cassowary, a mantis shrimp)."
     };
 
     private string[] styleModifiers = {
-        "ancient", "futuristic", "ethereal", "mechanical", "organic", "crystalline", 
-        "spectral", "armored", "elegant", "savage", "mystical", "corrupted",
-        "radiant", "eldritch", "clockwork", "primal", "cosmic", "volcanic"
+        "derpy but dangerous", "suspiciously smug", "chronically unhinged", "deceptively fluffy",
+        "overdramatic", "surprisingly jacked", "deeply chaotic", "sleepy but lethal",
+        "ancient and confused", "cosmic and goofy", "aggressively mediocre", "unironically terrifying",
+        "extremely done with everything", "feral", "disturbingly cheerful", "built different"
     };
 
     public string MONSTER_GENERATION_PROMPT
@@ -367,4 +370,5 @@ Rules:
 
         return 1.0f; // Normal effectiveness
     }
+
 }
