@@ -9,6 +9,7 @@ public class BattleManager : MonoBehaviour
     public ChatBot chatBot;
     public MonsterGenerator monsterGenerator;
     public BattleUIManager battleUIManager;
+    public BackgroundController backgroundController;
     public ImageGenerator playerImageGenerator;
     public ImageGenerator enemyImageGenerator;
 
@@ -92,6 +93,9 @@ public class BattleManager : MonoBehaviour
         Debug.Log($"Image Prompt: {monster.imagePrompt}");
 
         enemyMonster = monster;
+
+        // Sets up background depending on enemy monster primary type.
+        backgroundController?.SetBackgroundForMonster(enemyMonster.primaryType);
 
         if (battleUIManager != null)
         {
