@@ -16,16 +16,28 @@ public class BattleManager : MonoBehaviour
     private MonsterGenerator.MonsterData playerMonster;
     private MonsterGenerator.MonsterData enemyMonster;
 
-    public GameObject ChatPanel;
+    public GameObject chatPanel;
+    public GameObject battlePanel;
+    public GameObject newBattleButton;
+    public GameObject battleLoadingPanel;
+    public TMPro.TextMeshProUGUI winCounterText;
+
+    private int winCount = 0;
+    private bool lastBattleWon = false;
 
     private bool playerReady = false;
     private bool enemyReady = false;
+    private bool playerImageReady = false;
+    private bool enemyImageReady = false;
     private bool isPlayerTurn = true;
     private bool isBattleActive = false;
 
     void Start()
     {
         SetMonsterGenerationPrompt();
+        battlePanel.SetActive(false);
+        newBattleButton?.SetActive(false);
+        battleLoadingPanel?.SetActive(false);
     }
 
     void Update()
@@ -51,7 +63,11 @@ public class BattleManager : MonoBehaviour
         Debug.Log($"User description: {description}");
 
         if (playerImageGenerator != null)
-            playerImageGenerator.GenerateFromPrompt(description);
+            playerImageGenerator.GenerateFromPrompt(description, () =>
+            {
+                playerImageReady = true;
+                TryStartBattle();
+            });
     }
 
     public void OnMonsterGenerated(string llmResponse)
@@ -82,7 +98,6 @@ public class BattleManager : MonoBehaviour
         }
 
         playerReady = true;
-        ChatPanel.SetActive(false);
         TryStartBattle();
     }
 
@@ -94,7 +109,6 @@ public class BattleManager : MonoBehaviour
 
         enemyMonster = monster;
 
-        // Sets up background depending on enemy monster primary type.
         backgroundController?.SetBackgroundForMonster(enemyMonster.primaryType);
 
         if (battleUIManager != null)
@@ -102,21 +116,21 @@ public class BattleManager : MonoBehaviour
             battleUIManager.UpdateEnemyMonsterInfo(enemyMonster);
         }
 
-        // Generate enemy monster image
         if (enemyImageGenerator != null)
         {
-            enemyImageGenerator.GenerateMonsterImage(enemyMonster);
+            enemyImageGenerator.GenerateMonsterImage(enemyMonster, () =>
+            {
+                enemyImageReady = true;
+                TryStartBattle();
+            });
         }
         else
         {
             Debug.LogWarning("enemyImageGenerator is not assigned in BattleManager!");
         }
 
-        isBattleActive = true;
-        isPlayerTurn = true;
-        battleUIManager?.EnableMoveButtons(true);
-
-        Debug.Log("Battle is ready to begin! Player's turn.");
+        enemyReady = true;
+        TryStartBattle();
     }
 
     private async void GenerateRandomEnemyMonster()
@@ -152,11 +166,20 @@ public class BattleManager : MonoBehaviour
 
     private void TryStartBattle()
     {
-        if (!playerReady || !enemyReady) return;
+        if (!playerReady || !enemyReady || !playerImageReady || !enemyImageReady)
+        {
+            Debug.Log($"[TryStartBattle] Not ready — player:{playerReady} enemy:{enemyReady} playerImg:{playerImageReady} enemyImg:{enemyImageReady}");
+            return;
+        }
 
         isBattleActive = true;
         isPlayerTurn = true;
+        battleLoadingPanel?.SetActive(false);
+        chatPanel.SetActive(false);
+        battlePanel.SetActive(true);
         battleUIManager?.EnableMoveButtons(true);
+        battleUIManager?.UpdateMoveButtonColors();
+        battleUIManager?.ShowBattleLog("The battle has begun!");
         Debug.Log("Battle is ready to begin! Player's turn.");
     }
 
@@ -306,13 +329,6 @@ public class BattleManager : MonoBehaviour
 
     private void ExecuteDamageMove(MonsterGenerator.MonsterData attacker, MonsterGenerator.MonsterData defender, MonsterGenerator.MoveData move, bool isPlayer)
     {
-        if (defender.currentStatus == MonsterGenerator.StatusEffect.Protected)
-        {
-            battleUIManager?.ShowBattleLog($"{defender.monsterName}'s protection blocked the attack!");
-            defender.currentStatus = MonsterGenerator.StatusEffect.None;
-            return;
-        }
-
         int effectiveAttack = attacker.attack + attacker.attackModifier;
         int effectiveDefense = defender.defense + defender.defenseModifier;
 
@@ -390,10 +406,9 @@ public class BattleManager : MonoBehaviour
             monster.attackModifier += move.power;
             battleUIManager?.ShowBattleLog($"{monster.monsterName} used {move.moveName}! Attack increased by {move.power}!");
         }
-        else if (effect.Contains("defense") || effect.Contains("protected"))
+        else if (effect.Contains("defense"))
         {
             monster.defenseModifier += move.power;
-            monster.currentStatus = MonsterGenerator.StatusEffect.Protected;
             battleUIManager?.ShowBattleLog($"{monster.monsterName} used {move.moveName}! Defense increased by {move.power}!");
         }
         else
@@ -671,10 +686,14 @@ public class BattleManager : MonoBehaviour
     private void EndBattle(bool playerWon)
     {
         isBattleActive = false;
+        lastBattleWon = playerWon;
         battleUIManager?.EnableMoveButtons(false);
+        newBattleButton?.SetActive(true);
 
         if (playerWon)
         {
+            winCount++;
+            if (winCounterText != null) winCounterText.text = $"Wins: {winCount}";
             Debug.Log($"{playerMonster.monsterName} wins!");
             battleUIManager?.ShowBattleLog($"{playerMonster.monsterName} wins the battle!");
         }
@@ -682,6 +701,47 @@ public class BattleManager : MonoBehaviour
         {
             Debug.Log($"{enemyMonster.monsterName} wins!");
             battleUIManager?.ShowBattleLog($"{enemyMonster.monsterName} wins the battle!");
+        }
+    }
+
+    public void OnNewBattleClicked()
+    {
+        newBattleButton?.SetActive(false);
+
+        if (lastBattleWon)
+        {
+            // Show loading screen within the battle view while new enemy generates
+            battleLoadingPanel?.SetActive(true);
+
+            // Reset player monster stats for the new battle
+            playerMonster.currentHp = playerMonster.maxHp;
+            playerMonster.currentStatus = MonsterGenerator.StatusEffect.None;
+            playerMonster.attackModifier = 0;
+            playerMonster.defenseModifier = 0;
+            battleUIManager?.UpdatePlayerMonsterInfo(playerMonster);
+
+            enemyReady = false;
+            enemyImageReady = false;
+            isBattleActive = false;
+            GenerateRandomEnemyMonster();
+        }
+        else
+        {
+            // Full restart — reset win count and create everything fresh
+            winCount = 0;
+            if (winCounterText != null) winCounterText.text = "Wins: 0";
+
+            playerReady = false;
+            enemyReady = false;
+            playerImageReady = false;
+            enemyImageReady = false;
+            isBattleActive = false;
+            playerMonster = null;
+            enemyMonster = null;
+            battlePanel.SetActive(false);
+            chatPanel.SetActive(true);
+            chatBot?.ResetForNewPlayer();
+            GenerateRandomEnemyMonster();
         }
     }
 }

@@ -30,6 +30,7 @@ public class ImageGenerator : MonoBehaviour
     private Coroutine activeRequest;
     private Texture2D currentTexture;
     private Sprite currentSprite;
+    private Action onImageComplete;
 
     private void Start()
     {
@@ -40,7 +41,7 @@ public class ImageGenerator : MonoBehaviour
         }
     }
 
-    public void GenerateFromPrompt(string prompt)
+    public void GenerateFromPrompt(string prompt, Action onComplete = null)
     {
         if (string.IsNullOrWhiteSpace(prompt))
         {
@@ -53,10 +54,11 @@ public class ImageGenerator : MonoBehaviour
             StopCoroutine(activeRequest);
         }
 
+        onImageComplete = onComplete;
         activeRequest = StartCoroutine(GenerateImageCoroutine(BuildPrompt(prompt)));
     }
 
-    public void GenerateMonsterImage(MonsterGenerator.MonsterData monster)
+    public void GenerateMonsterImage(MonsterGenerator.MonsterData monster, Action onComplete = null)
     {
         if (monster == null)
         {
@@ -71,7 +73,7 @@ public class ImageGenerator : MonoBehaviour
         }
 
         Debug.Log($"[ImageGenerator:{gameObject.name}] Generating image for {monster.monsterName}");
-        GenerateFromPrompt(monster.imagePrompt);
+        GenerateFromPrompt(monster.imagePrompt, onComplete);
     }
 
     private IEnumerator GenerateImageCoroutine(string prompt)
@@ -232,6 +234,9 @@ public class ImageGenerator : MonoBehaviour
             Debug.LogError($"[ImageGenerator:{gameObject.name}] Texture generated but no target UI assigned! " +
                            "Drag a RawImage or Image into the Inspector.");
         }
+
+        onImageComplete?.Invoke();
+        onImageComplete = null;
     }
 
     private string BuildPrompt(string prompt)

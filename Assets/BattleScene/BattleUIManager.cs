@@ -322,7 +322,7 @@ public class BattleUIManager : MonoBehaviour
         UpdateMoveButtonColors();
     }
 
-    private void UpdateMoveButtonColors()
+    public void UpdateMoveButtonColors()
     {
         Debug.Log("UpdateMoveButtonColors called");
         
@@ -449,7 +449,6 @@ public class BattleUIManager : MonoBehaviour
             MonsterGenerator.StatusEffect.Paralyzed => new Color(1f, 1f, 0f), // Yellow
             MonsterGenerator.StatusEffect.Asleep => new Color(0.6f, 0.4f, 0.8f), // Purple
             MonsterGenerator.StatusEffect.Stunned => new Color(1f, 0.8f, 0f), // Gold
-            MonsterGenerator.StatusEffect.Protected => new Color(0.5f, 1f, 0.5f), // Light green
             _ => Color.white
         };
     }
