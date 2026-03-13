@@ -604,8 +604,55 @@ public class BattleManager : MonoBehaviour
             }
         }
 
-        int moveIndex = UnityEngine.Random.Range(0, enemyMonster.moves.Length);
+        // --- LLM MOVE SELECTION LOGIC ---
+        battleUIManager?.ShowBattleLog($"{enemyMonster.monsterName} is deciding what to do...");
+
+        string prompt = $@"You are playing as {enemyMonster.monsterName} in a turn-based battle.
+        Your stats - HP: {enemyMonster.currentHp}/{enemyMonster.maxHp}, Type: {enemyMonster.primaryType}/{enemyMonster.secondaryType}
+        Opponent ({playerMonster.monsterName}) stats - HP: {playerMonster.currentHp}/{playerMonster.maxHp}, Type: {playerMonster.primaryType}/{playerMonster.secondaryType}
+
+        Available moves:
+        ";
+        for (int i = 0; i < enemyMonster.moves.Length; i++)
+        {
+            var m = enemyMonster.moves[i];
+            prompt += $"[{i}] {m.moveName} (Type: {m.moveType}, Category: {m.moveCategory}, Power: {m.power}, Acc: {m.accuracy}%, Effect: {m.effect})\n";
+        }
+        
+        prompt += "\nSelect the smartest move based on types, health gaps, and strategic value. Respond with ONLY the integer index inside the brackets (e.g., 0, 1, 2, or 3). Do not provide any other text.";
+
+        int moveIndex = UnityEngine.Random.Range(0, enemyMonster.moves.Length); // Fallback
+
+        if (chatBot != null && chatBot.llmAgent != null)
+        {
+            Task<string> llmTask = chatBot.llmAgent.Chat(prompt, callback: null, completionCallback: null, addToHistory: false);
+            
+            // Wait for LLM to finish generating without blocking the main Unity thread
+            yield return new WaitUntil(() => llmTask.IsCompleted);
+
+            if (llmTask.Status == TaskStatus.RanToCompletion)
+            {
+                string response = llmTask.Result;
+                Debug.Log($"LLM Response string: {response}");
+
+                // Parse out the first number using Regex so we catch it even if the model outputs "I choose 2!"
+                System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(response, @"\d+");
+                if (match.Success)
+                {
+                    if (int.TryParse(match.Value, out int parsedIndex) && parsedIndex >= 0 && parsedIndex < enemyMonster.moves.Length)
+                    {
+                        moveIndex = parsedIndex;
+                    }
+                }
+            }
+            else
+            {
+                Debug.LogError($"LLM move selection task failed. Reverted to random move.");
+            }
+        }
+
         MonsterGenerator.MoveData move = enemyMonster.moves[moveIndex];
+        // ---------------------------------
 
         Debug.Log($"{enemyMonster.monsterName} uses {move.moveName}!");
 
@@ -688,6 +735,14 @@ public class BattleManager : MonoBehaviour
         isBattleActive = false;
         lastBattleWon = playerWon;
         battleUIManager?.EnableMoveButtons(false);
+        
+        StartCoroutine(EndBattleCoroutine(playerWon));
+    }
+
+    private IEnumerator EndBattleCoroutine(bool playerWon)
+    {
+        yield return new WaitForSeconds(1.5f);
+
         newBattleButton?.SetActive(true);
 
         if (playerWon)
