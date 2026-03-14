@@ -32,6 +32,9 @@ public class BattleManager : MonoBehaviour
     private bool isPlayerTurn = true;
     private bool isBattleActive = false;
 
+    // 1: Add a field to loosely store the user's prompt string:
+    private string lastUserDescription = "";
+
     void Start()
     {
         SetMonsterGenerationPrompt();
@@ -58,16 +61,11 @@ public class BattleManager : MonoBehaviour
         GenerateRandomEnemyMonster();
     }
 
+    // 2: Modify OnDescriptionEntered to just save the string, not trigger generation:
     public void OnDescriptionEntered(string description)
     {
         Debug.Log($"User description: {description}");
-
-        if (playerImageGenerator != null)
-            playerImageGenerator.GenerateFromPrompt(description, () =>
-            {
-                playerImageReady = true;
-                TryStartBattle();
-            });
+        lastUserDescription = description;
     }
 
     public void OnMonsterGenerated(string llmResponse)
@@ -83,7 +81,6 @@ public class BattleManager : MonoBehaviour
         Debug.Log($"Type: {monster.primaryType}/{monster.secondaryType}");
         Debug.Log($"Stats - HP: {monster.hp}, ATK: {monster.attack}, DEF: {monster.defense}, SPD: {monster.speed}");
         Debug.Log($"Moves: {monster.moves.Length}");
-        Debug.Log($"Image Prompt: {monster.imagePrompt}");
 
         playerMonster = monster;
 
@@ -97,11 +94,26 @@ public class BattleManager : MonoBehaviour
             Debug.LogWarning("BattleUIManager reference is missing!");
         }
 
+        // GENERATE IMAGE USING THE PLAYER'S DESCRIPTION, NOT THE LLM PROMPT
+        if (playerImageGenerator != null)
+        {
+            // Use generating from string directly using the stored user text
+            playerImageGenerator.GenerateFromPrompt(lastUserDescription, () =>
+            {
+                playerImageReady = true;
+                TryStartBattle();
+            });
+        }
+        else
+        {
+            Debug.LogWarning("playerImageGenerator is not assigned in BattleManager!");
+        }
+
         playerReady = true;
         TryStartBattle();
     }
 
-    private void OnEnemyMonsterGenerated(MonsterGenerator.MonsterData monster)
+    private async void OnEnemyMonsterGenerated(MonsterGenerator.MonsterData monster)
     {
         Debug.Log($"Generated Enemy Monster: {monster.monsterName}");
         Debug.Log($"Type: {monster.primaryType}/{monster.secondaryType}");
@@ -109,7 +121,8 @@ public class BattleManager : MonoBehaviour
 
         enemyMonster = monster;
 
-        backgroundController?.SetBackgroundForMonster(enemyMonster.primaryType);
+        // Await the LLM picking the background based on context asynchronously
+        await SelectBackgroundWithLLM(monster);
 
         if (battleUIManager != null)
         {
@@ -129,8 +142,53 @@ public class BattleManager : MonoBehaviour
             Debug.LogWarning("enemyImageGenerator is not assigned in BattleManager!");
         }
 
+        // Technically enemy may not be FULLY ready since image gen is async via callback
+        // But logic relies on TryStartBattle checking the flags, so this acts as standard state progression
         enemyReady = true;
         TryStartBattle();
+    }
+
+    private async Task SelectBackgroundWithLLM(MonsterGenerator.MonsterData monster)
+    {
+        if (backgroundController == null || chatBot == null || chatBot.llmAgent == null) 
+        {
+            backgroundController?.SetBackground(0); // Fallback
+            return;
+        }
+
+        string bgDescriptions = backgroundController.GetBackgroundDescriptions();
+        string prompt = $@"You need to select a battle environment for the following monster:
+Monster Name: {monster.monsterName}
+Type: {monster.primaryType}/{monster.secondaryType}
+Appearance: {monster.imagePrompt}
+
+Available environments:
+{bgDescriptions}
+
+Based on the monster's appearance and type, pick the most fitting environment.
+Respond ONLY with the integer index inside brackets (e.g., [0], [1], or [2]). Do not provide any other text.";
+
+        try
+        {
+            string response = await chatBot.llmAgent.Chat(prompt, callback: null, completionCallback: null, addToHistory: false);
+            Debug.Log($"Background LLM Response: {response}");
+            
+            // Extract the first number from the bot's response
+            System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(response, @"\d+");
+            if (match.Success && int.TryParse(match.Value, out int index))
+            {
+                backgroundController.SetBackground(index);
+            }
+            else
+            {
+                backgroundController.SetBackground(0); // Fallback
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"Background selection failed: {e.Message}");
+            backgroundController.SetBackground(0); // Fallback
+        }
     }
 
     private async void GenerateRandomEnemyMonster()

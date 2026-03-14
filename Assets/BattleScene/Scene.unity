@@ -6216,16 +6216,48 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundController
   backgroundImage: {fileID: 2017179011}
-  rock: {fileID: 2800000, guid: e4e3a3d16e5cc0c46bcc7b22d3512f84, type: 3}
-  electric: {fileID: 2800000, guid: 7623997d9b834124da45937d69b30891, type: 3}
-  shadow: {fileID: 2800000, guid: 924d231a4254eb74cb91b4a8926df9f2, type: 3}
-  nature: {fileID: 2800000, guid: 9eeb80fa2f241ef4bbddf1a9125f73e2, type: 3}
-  air: {fileID: 2800000, guid: 5b012a641126da64fa30bbceeb1b77ba, type: 3}
-  light: {fileID: 2800000, guid: 021d4f87f2684b340847638d87a50879, type: 3}
-  poison: {fileID: 2800000, guid: 924d231a4254eb74cb91b4a8926df9f2, type: 3}
-  fire: {fileID: 2800000, guid: 45466279d6e22d848bf090da4e497be0, type: 3}
-  water: {fileID: 2800000, guid: acf1cb4339937f0488f15820e2289be9, type: 3}
-  ice: {fileID: 2800000, guid: b18043e869a1bb64cb1b1dd734269bd0, type: 3}
+  backgrounds:
+  - backgroundTexture: {fileID: 2800000, guid: e4e3a3d16e5cc0c46bcc7b22d3512f84, type: 3}
+    description: A rocky, mountainous environment.
+  - backgroundTexture: {fileID: 2800000, guid: 021d4f87f2684b340847638d87a50879, type: 3}
+    description: A bright grassy plain with fluffy clouds in the sky.
+  - backgroundTexture: {fileID: 2800000, guid: 9eeb80fa2f241ef4bbddf1a9125f73e2, type: 3}
+    description: A lush, dense forest.
+  - backgroundTexture: {fileID: 2800000, guid: 7623997d9b834124da45937d69b30891, type: 3}
+    description: An abandoned powerplant.
+  - backgroundTexture: {fileID: 2800000, guid: 9eeb80fa2f241ef4bbddf1a9125f73e2, type: 3}
+    description: A disgusting pit used for discarding toxic waste.
+  - backgroundTexture: {fileID: 2800000, guid: 5b012a641126da64fa30bbceeb1b77ba, type: 3}
+    description: A beautiful sky, seen from above the fluffy clouds.
+  - backgroundTexture: {fileID: 2800000, guid: 45466279d6e22d848bf090da4e497be0, type: 3}
+    description: A cave inside of a volcano, illuminated by lava.
+  - backgroundTexture: {fileID: 2800000, guid: acf1cb4339937f0488f15820e2289be9, type: 3}
+    description: A serene beach front with sand, blue water, and palm trees.
+  - backgroundTexture: {fileID: 2800000, guid: 924d231a4254eb74cb91b4a8926df9f2, type: 3}
+    description: A dark and mysterious forest with glowing vegetation.
+  - backgroundTexture: {fileID: 2800000, guid: b18043e869a1bb64cb1b1dd734269bd0, type: 3}
+    description: The peak of a frozen tundra, the moonlight reflects off the snow.
+  - backgroundTexture: {fileID: 2800000, guid: 5a6169b4286919548bdcf976bdf85943, type: 3}
+    description: A lush tropical rainforest with lots of vegetation.
+  - backgroundTexture: {fileID: 2800000, guid: 21db70c881f7da249a3104921e1c8ed7, type: 3}
+    description: A dark and dank swamp.
+  - backgroundTexture: {fileID: 2800000, guid: d7774a138d9c3e74d84ac6fb42ff828e, type: 3}
+    description: A forgotten room in an abandoned cave dungeon.
+  - backgroundTexture: {fileID: 2800000, guid: 0e695af6669b29f46812774cb0284030, type: 3}
+    description: A large open grassy field.
+  - backgroundTexture: {fileID: 2800000, guid: fb0a5bf2cc3ddb14f9b8743c732c377b, type: 3}
+    description: Underwater ruins surrounded by coral
+  - backgroundTexture: {fileID: 2800000, guid: c825181322e7ccb48828c452964643e3, type: 3}
+    description: An icy cave.
+  - backgroundTexture: {fileID: 2800000, guid: c629779bfff488c458a7fc7feced8a79, type: 3}
+    description: A field with palm trees and large mountains in the background
+  - backgroundTexture: {fileID: 2800000, guid: a8052c107174a744cb00051454048a46, type: 3}
+    description: A sharp looming mountain behind a field of dead trees, with forboding
+      shadows circling the mountain obscuring the moon.
+  - backgroundTexture: {fileID: 2800000, guid: 45e04b99483942442a76970eeab9e231, type: 3}
+    description: A watery stream surrounded by vines at the bottom of a chasm.
+  - backgroundTexture: {fileID: 2800000, guid: a5023b5ddc5d8fd4ea480b760f796f77, type: 3}
+    description: An orange desert with a setting sun, there are cactus.
 --- !u!1 &2057655701
 GameObject:
   m_ObjectHideFlags: 0

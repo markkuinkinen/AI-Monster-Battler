@@ -1,55 +1,48 @@
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class BackgroundController : MonoBehaviour
 {
+    [System.Serializable]
+    public class BackgroundOption
+    {
+        public Texture2D backgroundTexture;
+        [TextArea(2, 4)]
+        public string description;
+    }
+
     public RawImage backgroundImage;
 
-    [Header("Background Sprites — one per type")]
-    public Texture2D rock;      // Rocky Mountains
-    public Texture2D electric;  // Powerplant
-    public Texture2D shadow;    // Dark Forest
-    public Texture2D nature;    // Dense Forest
-    public Texture2D air;       // Cloud
-    public Texture2D light;     // Grassy Plain
-    public Texture2D poison;    // Sludge Deposit
-    public Texture2D fire;      // Inside a Volcano
-    public Texture2D water;     // Sandy Beach
-    public Texture2D ice;       // Frozen Tundra
+    [Header("Available Backgrounds")]
+    public List<BackgroundOption> backgrounds = new List<BackgroundOption>();
 
-    private Dictionary<string, Texture2D> typeToSprite;
-
-    void Awake()
+    public string GetBackgroundDescriptions()
     {
-        typeToSprite = new Dictionary<string, Texture2D>
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < backgrounds.Count; i++)
         {
-            { "Rock",     rock },
-            { "Electric", electric },
-            { "Shadow",   shadow },
-            { "Nature",   nature },
-            { "Air",      air },
-            { "Light",    light },
-            { "Poison",   poison },
-            { "Fire",     fire },
-            { "Water",    water },
-            { "Ice",      ice },
-        };
+            sb.AppendLine($"[{i}] - {backgrounds[i].description}");
+        }
+        return sb.ToString();
     }
 
-    public void SetBackgroundForMonster(string primaryType)
+    public void SetBackground(int index)
     {
-        Texture2D selected = typeToSprite[primaryType];
-
-        if (backgroundImage != null)
-            backgroundImage.texture = selected;
-    }
-
-    private Texture2D Resolve(string type)
-    {
-        if (!string.IsNullOrEmpty(type) && type != "None" &&
-            typeToSprite.TryGetValue(type, out Texture2D sprite))
-            return sprite;
-        return null;
+        if (index >= 0 && index < backgrounds.Count)
+        {
+            if (backgroundImage != null)
+                backgroundImage.texture = backgrounds[index].backgroundTexture;
+            
+            Debug.Log($"Background set to index: {index}");
+        }
+        else
+        {
+            Debug.LogWarning($"Background index {index} out of range.");
+            // Fallback to the first element if bounds are off
+            if (backgrounds.Count > 0 && backgroundImage != null)
+                backgroundImage.texture = backgrounds[0].backgroundTexture;
+        }
     }
 }
