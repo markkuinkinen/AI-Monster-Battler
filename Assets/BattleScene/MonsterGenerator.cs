@@ -125,19 +125,22 @@ Rules:
   * 2 moves must be ""Damage"" category (offensive attacks)
   * 1 move must be ""Heal"" category (restores HP)
   * 1 move must be either ""Buff"" (strengthens user) or ""Debuff"" (weakens opponent)
+- The 2 ""Damage"" moves MUST have DIFFERENT moveTypes from each other:
+  * One Damage move MUST match the monster's primaryType.
+  * The other Damage move MUST match the secondaryType. If the monster only has one type (secondaryType is ""None""), this second Damage move MUST STILL be a DIFFERENT type from the primaryType, chosen to somewhat fit the monster's description.
 - moveCategory must be EXACTLY one of: ""Damage"", ""Heal"", ""Buff"", ""Debuff""
 - hp, attack, defense, speed between 20 and 100
 - For Damage moves: power between 20 and 60
 - For Heal moves: power between 15 and 40 (amount healed)
 - For Buff/Debuff moves: power should between 10 and 20
-- accuracy between 70 and 100
+- accuracy between 70 and 100, the higher the power, the lower the accuracy (e.g., a 60 power move might have 75 accuracy, while a 20 power move might have 95 accuracy)
 - primaryType and secondaryType must ONLY be one of: {typesList}
 - moveType must ONLY be one of: {typesList}
 - secondaryType can be ""None""
 - effect should describe:
   * For Damage: any status effect it might inflict (Burnt, Frozen, Paralyzed, Asleep, Stunned) or ""None""
   * For Heal: describe the healing (e.g., ""Restores HP"")
-  * For Buff: what stat it boosts (e.g., ""Increases Attack"", ""Increases Defense"", ""Protected status"")
+  * For Buff: what stat it boosts (e.g., ""Increases Attack"", ""Increases Defense"")
   * For Debuff: what it does to opponent (e.g., ""Lowers Attack"", ""Lowers Defense"", ""Inflicts Paralyzed"")
 - Create unique, creative move names that fit the monster's theme
 - monsterName should be original and memorable

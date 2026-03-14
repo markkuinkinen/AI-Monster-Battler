@@ -24,6 +24,7 @@ public class BattleUIManager : MonoBehaviour
     public TextMeshProUGUI EnemyHP;
     public TextMeshProUGUI EnemyType;
     public TextMeshProUGUI EnemyStatus;
+    public TextMeshProUGUI enemyStats;
     public TextMeshProUGUI EnemyMove1;
     public TextMeshProUGUI EnemyMove2;
     public TextMeshProUGUI EnemyMove3;
@@ -274,6 +275,13 @@ public class BattleUIManager : MonoBehaviour
 
         if (enemyHealthBar != null && monster.maxHp > 0)
             enemyHealthBar.fillAmount = (float)monster.currentHp / monster.maxHp;
+
+        if (enemyStats != null)
+        {
+            int effectiveAttack = monster.attack + monster.attackModifier;
+            int effectiveDefense = monster.defense + monster.defenseModifier;
+            enemyStats.text = $"ATK: {effectiveAttack}\nDEF: {effectiveDefense}";
+        }
 
         if (EnemyStatus != null)
         {

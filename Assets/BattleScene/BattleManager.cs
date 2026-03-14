@@ -607,7 +607,7 @@ public class BattleManager : MonoBehaviour
         // --- LLM MOVE SELECTION LOGIC ---
         battleUIManager?.ShowBattleLog($"{enemyMonster.monsterName} is deciding what to do...");
 
-        string prompt = $@"You are playing as {enemyMonster.monsterName} in a turn-based battle.
+        string prompt = $@"You are playing as {enemyMonster.monsterName} in a turn-based battle. To win, you must deal enough damage to reduce the opponent's HP to 0, while also staying alive.
         Your stats - HP: {enemyMonster.currentHp}/{enemyMonster.maxHp}, Type: {enemyMonster.primaryType}/{enemyMonster.secondaryType}
         Opponent ({playerMonster.monsterName}) stats - HP: {playerMonster.currentHp}/{playerMonster.maxHp}, Type: {playerMonster.primaryType}/{playerMonster.secondaryType}
 
