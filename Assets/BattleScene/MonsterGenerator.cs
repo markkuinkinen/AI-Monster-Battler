@@ -154,34 +154,49 @@ Rules:
         // Pick a random prompt template
         string template = promptTemplates[UnityEngine.Random.Range(0, promptTemplates.Length)];
         
-        // Add a random style modifier about 60% of the time
-        if (UnityEngine.Random.value > 0.4f)
+        // Add a random style modifier about 80% of the time
+        if (UnityEngine.Random.value > 0.2f)
         {
             string style = styleModifiers[UnityEngine.Random.Range(0, styleModifiers.Length)];
             template += $" Give it a {style} aesthetic.";
         }
         
-        // Add random type constraints about 70% of the time
-        if (UnityEngine.Random.value > 0.3f)
+        // Always assign types to accurately guide the monster's color scheme
+        int numTypes = UnityEngine.Random.Range(1, 3); // 1 or 2 types
+        string primaryType = types[UnityEngine.Random.Range(0, types.Length)];
+        
+        if (numTypes == 1)
         {
-            int numTypes = UnityEngine.Random.Range(1, 3); // 1 or 2 types
-            string primaryType = types[UnityEngine.Random.Range(0, types.Length)];
-            
-            if (numTypes == 1)
-            {
-                template += $" It should be a {primaryType} type.";
-            }
-            else
-            {
-                string secondaryType = types[UnityEngine.Random.Range(0, types.Length)];
-                // Ensure secondary is different from primary
-                while (secondaryType == primaryType)
-                {
-                    secondaryType = types[UnityEngine.Random.Range(0, types.Length)];
-                }
-                template += $" It should be a {primaryType}/{secondaryType} type.";
-            }
+            template += $" It must be a {primaryType} type.";
         }
+        else
+        {
+            string secondaryType = types[UnityEngine.Random.Range(0, types.Length)];
+            // Ensure secondary is different from primary
+            while (secondaryType == primaryType)
+            {
+                secondaryType = types[UnityEngine.Random.Range(0, types.Length)];
+            }
+            template += $" It must be a {primaryType}/{secondaryType} type.";
+        }
+
+        // Map the generated primary type to an explicitly dictated color
+        string colorDesign = primaryType switch
+        {
+            "Fire" => "red or bright orange",
+            "Water" => "blue or cyan",
+            "Nature" => "green or earthy brown",
+            "Electric" => "yellow or gold",
+            "Ice" => "pale blue, white, or crystalline",
+            "Rock" => "gray or rugged brown",
+            "Air" => "white, sky blue, or light grey",
+            "Poison" => "dark purple or toxic green",
+            "Shadow" => "black, charcoal, or dark purple",
+            "Light" => "bright white, glowing gold, or pale yellow",
+            _ => "vibrant"
+        };
+        
+        template += $" Make sure its primary color scheme explicitly uses {colorDesign} prominently to match its {primaryType} typing.";
         
         // Add emphasis on uniqueness
         template += " Make it completely original - avoid common or predictable designs.";

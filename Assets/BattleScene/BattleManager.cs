@@ -158,36 +158,55 @@ public class BattleManager : MonoBehaviour
 
         string bgDescriptions = backgroundController.GetBackgroundDescriptions();
         string prompt = $@"You need to select a battle environment for the following monster:
-Monster Name: {monster.monsterName}
-Type: {monster.primaryType}/{monster.secondaryType}
-Appearance: {monster.imagePrompt}
+                           Monster Name: {monster.monsterName}
+                           Type: {monster.primaryType}/{monster.secondaryType}
+                           Appearance: {monster.imagePrompt}
 
-Available environments:
-{bgDescriptions}
+                           Available environments: {bgDescriptions}
+                           Based on the monster's appearance and type, pick the most fitting environment.
+                           Respond ONLY with the integer index inside brackets (e.g., [0], [1], or [2]).
+                           Do not provide any other text.";
 
-Based on the monster's appearance and type, pick the most fitting environment.
-Respond ONLY with the integer index inside brackets (e.g., [0], [1], or [2]). Do not provide any other text.";
-
+        // Store the existing JSON-enforced monster generation prompt
+        string originalSystemPrompt = chatBot.llmAgent.systemPrompt;
+        
         try
         {
+            // Clear the strict JSON rules so the LLM knows it's just picking a map index
+            chatBot.llmAgent.systemPrompt = "You are a helpful environment selection assistant.";
+            
             string response = await chatBot.llmAgent.Chat(prompt, callback: null, completionCallback: null, addToHistory: false);
             Debug.Log($"Background LLM Response: {response}");
             
-            // Extract the first number from the bot's response
-            System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(response, @"\d+");
-            if (match.Success && int.TryParse(match.Value, out int index))
+            // Extract the number explicitly wrapped in brackets mapping to the rule
+            System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(response, @"\[(\d+)\]");
+            if (match.Success && int.TryParse(match.Groups[1].Value, out int index))
             {
                 backgroundController.SetBackground(index);
             }
             else
             {
-                backgroundController.SetBackground(0); // Fallback
+                // Fallback attempt: if it forgot brackets, check if it just printed a standalone number
+                System.Text.RegularExpressions.Match backupMatch = System.Text.RegularExpressions.Regex.Match(response, @"\d+");
+                if (backupMatch.Success && int.TryParse(backupMatch.Value, out int backupIndex))
+                {
+                    backgroundController.SetBackground(backupIndex);
+                }
+                else
+                {
+                    backgroundController.SetBackground(0); // Fallback
+                }
             }
         }
         catch (System.Exception e)
         {
             Debug.LogError($"Background selection failed: {e.Message}");
             backgroundController.SetBackground(0); // Fallback
+        }
+        finally
+        {
+            // Always ensure we restore the JSON generation prompt for the next time it has to build a monster!
+            chatBot.llmAgent.systemPrompt = originalSystemPrompt;
         }
     }
 
@@ -665,9 +684,13 @@ Respond ONLY with the integer index inside brackets (e.g., [0], [1], or [2]). Do
         // --- LLM MOVE SELECTION LOGIC ---
         battleUIManager?.ShowBattleLog($"{enemyMonster.monsterName} is deciding what to do...");
 
-        string prompt = $@"You are playing as {enemyMonster.monsterName} in a turn-based battle. To win, you must deal enough damage to reduce the opponent's HP to 0, while also staying alive.
-        Your stats - HP: {enemyMonster.currentHp}/{enemyMonster.maxHp}, Type: {enemyMonster.primaryType}/{enemyMonster.secondaryType}
-        Opponent ({playerMonster.monsterName}) stats - HP: {playerMonster.currentHp}/{playerMonster.maxHp}, Type: {playerMonster.primaryType}/{playerMonster.secondaryType}
+        string prompt = $@"You are playing as {enemyMonster.monsterName} in a turn-based battle. 
+        To win, you must deal enough damage to reduce the opponent's HP to 0, while also staying alive.
+        Your stats - HP: {enemyMonster.currentHp}/{enemyMonster.maxHp}, 
+                   Type: {enemyMonster.primaryType}/{enemyMonster.secondaryType}
+        Opponent ({playerMonster.monsterName}) stats - 
+              HP: {playerMonster.currentHp}/{playerMonster.maxHp}, 
+            Type: {playerMonster.primaryType}/{playerMonster.secondaryType}
 
         Available moves:
         ";
@@ -677,7 +700,11 @@ Respond ONLY with the integer index inside brackets (e.g., [0], [1], or [2]). Do
             prompt += $"[{i}] {m.moveName} (Type: {m.moveType}, Category: {m.moveCategory}, Power: {m.power}, Acc: {m.accuracy}%, Effect: {m.effect})\n";
         }
         
-        prompt += "\nSelect the smartest move based on types, health gaps, and strategic value. Respond with ONLY the integer index inside the brackets (e.g., 0, 1, 2, or 3). Do not provide any other text.";
+        prompt += "\nSelect the smartest move based on types, health gaps, and strategic value. " +
+                  "Do NOT use a healing move if your health is full and instead prioritise attack moves. " +
+                  "Respond with ONLY the integer index inside the brackets (e.g., 0, 1, 2, or 3). " +
+                  "Do NOT always use the best move. Mix it up a little. " +
+                  "Do not provide any other text.";
 
         int moveIndex = UnityEngine.Random.Range(0, enemyMonster.moves.Length); // Fallback
 
