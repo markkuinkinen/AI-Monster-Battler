@@ -11,7 +11,7 @@ Instead of choosing from a predefined collection of monsters, players describe a
 <img width="1113" height="622" alt="Screenshot 2026-05-05 223029" src="https://github.com/user-attachments/assets/db552db8-7066-4a9d-9d72-3fa9c7a779a7" />
 
 
-<img width="2187" height="1068" alt="image" src="https://github.com/user-attachments/assets/19ade78f-9672-4aa3-9ee7-9575050b80f2" />
+<img width="2110" height="1051" alt="image" src="https://github.com/user-attachments/assets/545dfb5f-c8b4-497e-bf03-1ad60f73cfda" />
 
 
 ## Features
